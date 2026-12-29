@@ -1,4 +1,4 @@
-// Encodex ZeroLattice v2 — Standalone sm_120a Kernel Test Harness (Apache-2.0)
+// Encodex ZeroLattice — Standalone sm_120a Kernel Test Harness (Apache-2.0)
 // Supports:
 //   ./test_kernels --synthetic                      # Zero-weight <60s CI parity & smoke test
 //   ./test_kernels --refs <zerolattice_m5.zlbin> <m07_kernel_refs.bin>  # Bit-exact parity vs real model tensors

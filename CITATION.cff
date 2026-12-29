@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 title: "ZeroLattice Test Kernels: Standalone Blackwell sm_120a CUDA/PTX Kernel Verification & Roofline Suite"
-message: "If you use these Blackwell sm_120a kernels or roofline harnesses, please cite ZeroLattice v2."
+message: "If you use these Blackwell sm_120a kernels or roofline harnesses, please cite ZeroLattice (v1.0.0)."
 type: software
-version: "2.0.0"
+version: "1.0.0"
 date-released: "2026-12-29"
 authors:
   - family-names: Moucharaf

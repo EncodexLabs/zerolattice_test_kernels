@@ -1,4 +1,4 @@
-// Encodex ZeroLattice v2 — Standalone sm_120a Kernel Roofline Micro-Driver (Apache-2.0)
+// Encodex ZeroLattice — Standalone sm_120a Kernel Roofline Micro-Driver (Apache-2.0)
 // Times core kernels in isolation with >=64 warmup iterations and reports GB/s & % of GDDR7 peak.
 
 #include "zl_config.h"

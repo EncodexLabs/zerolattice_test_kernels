@@ -1,4 +1,4 @@
-// Encodex ZeroLattice v2 — Kernel Negative Controls (Apache-2.0)
+// Encodex ZeroLattice — Kernel Negative Controls (Apache-2.0)
 // Proves our verification gates CATCH deliberately corrupted inputs, wrong scales,
 // missing Cauchy-Schwarz error bounds, and non-zero state mutations.
 

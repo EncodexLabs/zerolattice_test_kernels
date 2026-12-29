@@ -1,25 +1,40 @@
 # ZeroLattice Test Kernels (`EncodexLabs/zerolattice_test_kernels`) — llms.txt
 
-> Standalone, zero-server-bloat Blackwell `sm_120a` CUDA/PTX kernel test, parity, negative-control & roofline repository synced from `EncodexLabs/ZeroLattice` at tag `v2.0.0`.
+> Standalone, zero-server-bloat consumer Blackwell `sm_120a` CUDA/PTX kernel test, parity, negative-control & Nsight roofline repository synced from `EncodexLabs/ZeroLattice` at release tag `v1.0.0`. Benchmark 95B Hybrid MoE kernels on RTX 5090 in `0.28 s` with zero model weights required.
 
 ## Quick Facts
-- Target silicon: Consumer Blackwell `sm_120a` (NVIDIA GeForce RTX 5090, 170 SMs, 96 MiB L2, 1,564.9 GB/s GDDR7 peak spec / 1,510.54 GB/s factory-stock copy BW).
-- Strict rules: Zero datacenter `sm_100` `tcgen05`/`TMEM` instructions; no `--use_fast_math` (IEEE-exact FP32 Gated DeltaProduct recurrence); no `PDL` (`griddepcontrol` regresses `-3.8 to -4.1 tok/s` on `sm_120a`, `G048`).
-- Key kernels: `wide_read_norm_pair` (384-thr register fusion), `lm_head_shortlist_exact` (mathematically lossless Cauchy-Schwarz NVFP4_g16 shortlist, `KL=3.25e-12` FP64), `moe_b1_unified`/`moe_compact_unified` (`gaussvq8z_256` + 16 KB pre-signed `bf16x2` SMEM LUT), `zl2_decode_rotated_lse` (`MQA_SPLIT_K=32`, 2.15 bpw 2.0M KV), `fast_topk` (`det=0.0`), `gdp_tree_step`/`gdp_commit_replay` (exact `0.0` rollback), `mtp_moe_1bit` (`1.125 bpw` RHT-128 `0.495 GiB` MTP-3), `prefill_40blocks_run` (2-stream `MoE || (Mixer + Shared)`).
-- Verification modes: `./build/test_kernels --synthetic` (zero model weights, `0.28 s`), `./build/negative_controls` (`42x` scale bug, `-inf` mask, bad GDP replay), `./build/test_kernels --refs zerolattice_m5.zlbin m07_kernel_refs.bin`, `./build/kernel_profile_driver`.
-- Upstream notice: Shapes target `mistralai/NemoChonk-Nano-95B-A7B-Preview` (Mistral 5 Ecosystem Open-Weight License, 2026 - Mistral). No weights included.
+- Target silicon: Consumer Blackwell `sm_120a` (NVIDIA GeForce RTX 5090, 170 SMs, 96 MiB L2, 1,564.9 GB/s GDDR7 peak spec / 1,510.54 GB/s measured factory-stock copy BW at `420 W`, `mem=13801 MHz`, no `-lmc`, driver `nvidia-open 620.70.10`, CUDA `13.5.79`).
+- Strict architectural rules: Zero datacenter `sm_100` `tcgen05`/`TMEM` SASS instructions; no `--use_fast_math` (IEEE-exact FP32 Gated DeltaProduct recurrence); no `PDL` (`griddepcontrol` killed — `-1.45%` regression on `sm_120a`, `G048`).
+- Key verified metrics (RTX 5090 stock `420 W`, post-hotfix `53a841b`):
+  - Raw `B=1` / `B=8` decode: `332.90 tok/s` graph (`320.43` engine; `73.6%` shortlist-adjusted [`1,152.0 GB/s` vs `1,564.9 GB/s` ceiling, `76.3%` copy, `64.3%` nominal]; `82.6%` unshortlisted-byte equiv.) / `1,745.58 agg` (`B=8`).
+  - 2-stream overlap (isolated all-else-fixed control): `+15.2%` `B=1` / `+18.0%` `B=8`, `max_abs = 0.000000` (bundled `2.68×` jump w/ Tensor Core `mma.m16n8k16` + 16 KB pre-signed `bf16x2` SMEM LUT; `PDL` killed `-1.45%`, `G048`).
+  - Prefill (`T=2048` / `32k`): `10,069.7 tok/s` (`203.38 ms`) / `8,669.2 tok/s` (`FP8`) · `8,441.7 tok/s` (`ZL2`), post-hotfix `53a841b`, `det_max_abs = 0.000000`, 2-stream `MoE || (Mixer + Shared)`.
+  - `B=4 @ 16k` / `B=8 @ 100k ZL2`: `882.01 agg` (`4.5351 ms`) / `1,512.05 agg` (`5.2908 ms`, GPU graph), `MQA_SPLIT_K=32` (`G050`).
+  - Cauchy-Schwarz `lm_head` shortlist: `0.259 ms` (`1.83×` vs FP8 `0.475 ms`), `KL_FP64 = 3.25e-12`, persistent 340-CTA / shared-`B>=4` fallback.
+  - CI synthetic test mode: `./build/test_kernels --synthetic` (`0.28 s`, zero weights).
+- Key kernels: `wide_read_norm_pair` (384-thr register fusion), `lm_head_shortlist_exact` (mathematically lossless Cauchy-Schwarz `NVFP4_g16` shortlist, `KL_FP64 = 3.25e-12`), `moe_b1_unified`/`moe_compact_unified` (`gaussvq8z_256` + 16 KB pre-signed `bf16x2` SMEM LUT), `zl2_decode_rotated_lse` (`MQA_SPLIT_K=32`, `2.15 bpw` 2.0M KV), `fast_topk` (`det=0.0`), `gdp_tree_step`/`gdp_commit_replay` (exact `0.0` rollback), `mtp_moe_1bit` (`1.125 bpw` RHT-128 `0.495 GiB` MTP-3), `prefill_40blocks_run` (2-stream `MoE || (Mixer + Shared)`).
+- Verification modes:
+  - `./build/test_kernels --synthetic` — zero model weights, `0.28 s` CI parity & smoke test.
+  - `./build/negative_controls` — catches `42×` scale corruption (`rel_err=41.06`), `-inf` mask leak (`0/64` bad), wrong GDP replay (`rel_err=1.1697`).
+  - `./build/test_kernels --refs zerolattice_m5.zlbin m07_kernel_refs.bin` — 55 frozen real-tensor blobs including `dsa_zl2_prefill_2560_idx`.
+  - `./build/kernel_profile_driver` — isolated roofline timer (`>= 64` warmup iterations); golden baseline in `bench/baselines/rtx5090_420w.json`.
+- Prior art & upstream notice: Credits QuIP / QuIP# / QTIP (Randomized Hadamard Transforms, Block-LDLQ, 8D vector codebooks). Shapes target `mistralai/NemoChonk-Nano-95B-A7B-Preview` (Mistral 5 Ecosystem Open-Weight License — modified MIT, attribution: `2026 - Mistral`). No weights included.
 
 ## License Split
-- Kernels, headers & core helpers (`kernels/`, `include/`, `src/`): MIT No-Claude License (`MITNC-1.0`) — `Apache-2.0` commercial dual license available via `chafik.moucharaf@encodex.ai` (`COMMERCIAL_LICENSE.md`).
+- Kernels, headers & core helpers (`kernels/`, `include/`, `src/`): MIT No-Claude License (`MITNC-1.0`) — `Apache-2.0` / commercial dual license available via `chafik.moucharaf@encodex.ai` (`COMMERCIAL_LICENSE.md`).
 - Test harness & negative controls (`tests/`): plain `Apache-2.0`.
-- Roofline driver, scripts & golden baselines (`bench/`): plain `Apache-2.0`.
+- Roofline driver, Nsight scripts & golden baselines (`bench/`): plain `Apache-2.0`.
 
-## URLs
+## Canonical URLs
 - Main repo: https://github.com/EncodexLabs/ZeroLattice
+- Release (`v1.0.0`): https://github.com/EncodexLabs/ZeroLattice/releases/tag/v1.0.0
 - Kernel suite: https://github.com/EncodexLabs/zerolattice_test_kernels
-- Paper (PDF + HTML5 + arXiv bundle): https://github.com/EncodexLabs/ZeroLattice/tree/main/paper
-- Weights & benchmarks: https://huggingface.co/EncodexLabs
+- Paper PDF (`ZeroLattice_Paper.pdf`): https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf
+- Paper directory & LaTeX bundle (`arxiv_zerolattice.tar.gz`): https://github.com/EncodexLabs/ZeroLattice/tree/main/paper
+- Weights on Hugging Face: https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw
 - Project: https://encodex.ai/zerolattice
+- Kernel design notes: https://github.com/EncodexLabs/zerolattice_test_kernels/blob/main/docs/KERNEL_DESIGN.md
+- Baseline JSON: https://github.com/EncodexLabs/zerolattice_test_kernels/blob/main/bench/baselines/rtx5090_420w.json
 
 ## Citation
-Moucharaf, C., Gupta, A., & Adhikari, P. (2026). *ZeroLattice v2: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090*. Encodex Research. https://github.com/EncodexLabs/ZeroLattice
+Moucharaf, C., Gupta, A., & Adhikari, P. (2026). *ZeroLattice: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090* (v1.0.0). Encodex Research. BibTeX key: `moucharaf2026zerolattice`. https://github.com/EncodexLabs/ZeroLattice
