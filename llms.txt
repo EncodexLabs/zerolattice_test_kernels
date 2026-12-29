@@ -37,4 +37,4 @@
 - Baseline JSON: https://github.com/EncodexLabs/zerolattice_test_kernels/blob/main/bench/baselines/rtx5090_420w.json
 
 ## Citation
-Moucharaf, C., Gupta, A., & Adhikari, P. (2026). *ZeroLattice: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090* (v1.0.0). Encodex Research. BibTeX key: `moucharaf2026zerolattice`. https://github.com/EncodexLabs/ZeroLattice
+Moucharaf, C., Gupta, A., & Adhikari, P. (2026). *ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090* (v1.0.0). Encodex Research. BibTeX key: `moucharaf2026zerolattice`. https://github.com/EncodexLabs/ZeroLattice

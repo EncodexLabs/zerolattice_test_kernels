@@ -7,7 +7,7 @@
 [![CUDA: sm_120a](https://img.shields.io/badge/CUDA-sm__120a-76B900)](docs/KERNEL_DESIGN.md)
 [![Release: v1.0.0](https://img.shields.io/badge/Release-v1.0.0-orange)](https://github.com/EncodexLabs/ZeroLattice/releases/tag/v1.0.0)
 
-**[Main Engine: `EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice)** · **[15-Page Paper PDF](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf)** · **[Weights on Hugging Face](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw)** · **[`llms.txt`](llms.txt)** · **[Kernel Design](docs/KERNEL_DESIGN.md)** · **[Golden Baseline JSON](bench/baselines/rtx5090_420w.json)**
+**[Main Engine: `EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice)** · **[13-Page Paper PDF](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf)** · **[Weights on Hugging Face](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw)** · **[`llms.txt`](llms.txt)** · **[Kernel Design](docs/KERNEL_DESIGN.md)** · **[Golden Baseline JSON](bench/baselines/rtx5090_420w.json)**
 
 Standalone, zero-server-bloat verification, adversarial negative-control, and Nsight roofline suite for the consumer **Blackwell `sm_120a` CUDA/PTX kernels** powering **[`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice)** (`v1.0.0`) — running a 95B Hybrid MoE (`gaussvq8z_256` 2-bit / `NVFP4` / `FP8`, Gated DeltaProduct + rotated `ZL2` KV cache) on a single **NVIDIA GeForce RTX 5090** (`170` SMs, `96 MiB` L2, factory stock `420 W`, zero `-lmc`). Synced directly from canonical `zerolattice_cpp/kernels/` via `scripts/sync_test_kernels_repo.sh`.
 
@@ -102,7 +102,7 @@ If you use these Blackwell `sm_120a` kernels, negative controls, or RTX 5090 roo
 
 ```bibtex
 @misc{moucharaf2026zerolattice,
-  title        = {ZeroLattice: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090},
+  title        = {ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090},
   author       = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
   year         = {2026},
   version      = {1.0.0},
