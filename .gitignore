@@ -1,0 +1,9 @@
+build/
+*.o
+*.a
+*.so
+*.nsys-rep
+*.sqlite
+*.ncu-rep
+.DS_Store
+__pycache__/

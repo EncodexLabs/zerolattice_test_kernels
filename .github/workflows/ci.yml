@@ -1,0 +1,58 @@
+name: CI (Static & Hygiene)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify zero forbidden sm_100 tcgen05/TMEM instructions
+        run: |
+          if grep -rnE "tcgen05|tmem\.ld|tmem\.st" kernels/ include/ | grep -vE ':[0-9]+:\s*//'; then
+            echo "FAIL: datacenter sm_100 instruction detected!"
+            exit 1
+          fi
+          echo "OK: strictly sm_120a PTX"
+
+      - name: Verify no --use_fast_math in CMakeLists.txt
+        run: |
+          if grep -rnH "use_fast_math" CMakeLists.txt | grep -vE ':[0-9]+:\s*#'; then
+            echo "FAIL: --use_fast_math breaks IEEE-exact GDP recurrence!"
+            exit 1
+          fi
+          echo "OK: IEEE-exact FP32 preserved"
+
+      - name: Verify license files & headers
+        run: |
+          test -f LICENSE && test -f COMMERCIAL_LICENSE.md && test -f tests/LICENSE && test -f bench/LICENSE
+          test -f llms.txt && test -f CITATION.cff && test -f docs/KERNEL_DESIGN.md
+          echo "OK: all license & metadata files present"
+
+      - name: C++20 syntax sanity check on non-CUDA headers (zl_config.h)
+        run: |
+          g++ -std=c++20 -fsyntax-only -Iinclude -x c++ - << 'EOF'
+          #include "zl_config.h"
+          static_assert(zl::NUM_BLOCKS == 40);
+          static_assert(zl::NUM_GDP_LAYERS == 32);
+          static_assert(zl::NUM_DSA_LAYERS == 8);
+          static_assert(zl::ZL2_PAGE_BYTES_8L == 91136);
+          EOF
+          echo "OK: zl_config.h C++20 constexpr checks passed"
+
+      - name: Validate JSON baselines
+        run: |
+          python3 -m json.tool bench/baselines/rtx5090_420w.json > /dev/null
+          echo "OK: baselines JSON valid"
+
+      - name: Note on GPU execution
+        run: |
+          echo "GitHub-hosted runners lack RTX 5090 (sm_120a). Run './build/test_kernels --synthetic' and './build/negative_controls' locally on sm_120a hardware (<60s, zero model weights required)."

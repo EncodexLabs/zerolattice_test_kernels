@@ -1,0 +1,46 @@
+{
+  "schema": "zerolattice.kernel_baseline.v2",
+  "gpu": "NVIDIA GeForce RTX 5090 (sm_120a, 170 SMs, 96 MiB L2)",
+  "driver": "nvidia-open 620.70.10",
+  "cuda": "13.5.79",
+  "clocks": "factory_stock_420w (mem=13801 MHz, P0_gpc=0, P0_mem=0, power.limit=420.00 W, NO -lmc)",
+  "gddr7_peak_spec_gbps": 1564.9,
+  "gddr7_measured_copy_stock_gbps": 1510.54,
+  "status": "verified_live_stock_420w_post_hotfix",
+  "base_engine_tag": "engine-m09-done",
+  "base_engine_commit": "3634e8f6cea83d4ec8103110fbb41c132d3acad7",
+  "zl_prefill_hotfix_commit": "53a841bd39352bc66ddd3c5d66e54024659764e3",
+  "verification": {
+    "synthetic_mode": "SYNTHETIC_KERNEL_TESTS_PASSED",
+    "synthetic_elapsed_s": 0.28,
+    "negative_controls": "ALL_NEGATIVE_CONTROLS_CAUGHT (NC-1 42x scale rel_err=41.06, NC-2 -inf mask 0/64 bad, NC-3 wrong GDP replay rel_err=1.1697)",
+    "sass_tcgen05_tmem_hits": 0,
+    "refs_mode": "ALL_M07_KERNEL_TESTS_PASSED (55 blobs, full40_T256 1s vs 2s max_abs=0.000000, dsa_zl2_prefill_2560_idx cos=0.922888 rel_err=0.385874)"
+  },
+  "isolated_profile_driver": {
+    "wide_read_norm_pair_b1_ms": 0.0020,
+    "lm_head_fp8_gemv_b1_ms": 0.4749,
+    "lm_head_fp8_gemv_b1_gbps": 1699.0,
+    "nvfp4_gemv_9216x3072_l2warm_ms": 0.0084,
+    "nvfp4_gemv_9216x3072_l2warm_gbps": 1898.2,
+    "fast_topk_b8_n16k_ms": 0.0096
+  },
+  "full_model_stock_420w": {
+    "t2048_2s_nt4_ms": 203.38,
+    "t2048_2s_nt4_tok_s": 10069.7,
+    "t2048_2s_nt4_pre_hotfix_tok_s": 10122.7,
+    "fp8_32k_tok_s": 8669.2,
+    "fp8_32k_pre_hotfix_tok_s": 8721.5,
+    "fp8_32k_det_max_abs": 0.0,
+    "zl2_32k_tok_s": 8441.7,
+    "zl2_32k_pre_hotfix_tok_s": 8486.1,
+    "zl2_32k_det_max_abs": 0.0,
+    "fp8_b1_novel0_ms": 3.0039,
+    "fp8_b1_novel0_tok_s": 332.90,
+    "fp8_b4_16k_ms": 4.5351,
+    "fp8_b4_16k_agg_tok_s": 882.01,
+    "fp8_b8_graph_agg_tok_s": 1745.58,
+    "zl2_b8_shared100k_graph_ms": 5.2908,
+    "zl2_b8_shared100k_graph_agg_tok_s": 1512.05
+  }
+}

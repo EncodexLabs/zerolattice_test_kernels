@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+title: "ZeroLattice Test Kernels: Standalone Blackwell sm_120a CUDA/PTX Kernel Verification & Roofline Suite"
+message: "If you use these Blackwell sm_120a kernels or roofline harnesses, please cite ZeroLattice v2."
+type: software
+version: "2.0.0"
+date-released: "2026-12-29"
+authors:
+  - family-names: Moucharaf
+    given-names: Chafik
+    email: chafik.moucharaf@encodex.ai
+    affiliation: Encodex Research
+  - family-names: Gupta
+    given-names: Ashish
+    affiliation: Encodex Research
+  - family-names: Adhikari
+    given-names: Prayush
+    affiliation: Encodex Research
+repository-code: "https://github.com/EncodexLabs/zerolattice_test_kernels"
+url: "https://encodex.ai/zerolattice"
+license-url: "https://github.com/EncodexLabs/zerolattice_test_kernels/blob/main/LICENSE"
+keywords:
+  - cuda
+  - ptx
+  - blackwell
+  - sm_120a
+  - rtx-5090
+  - moe
+  - nvfp4
+  - fp8
+  - kv-cache
+  - roofline

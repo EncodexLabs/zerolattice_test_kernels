@@ -1,0 +1,25 @@
+# ZeroLattice Test Kernels (`EncodexLabs/zerolattice_test_kernels`) — llms.txt
+
+> Standalone, zero-server-bloat Blackwell `sm_120a` CUDA/PTX kernel test, parity, negative-control & roofline repository synced from `EncodexLabs/ZeroLattice` at tag `v2.0.0`.
+
+## Quick Facts
+- Target silicon: Consumer Blackwell `sm_120a` (NVIDIA GeForce RTX 5090, 170 SMs, 96 MiB L2, 1,564.9 GB/s GDDR7 peak spec / 1,510.54 GB/s factory-stock copy BW).
+- Strict rules: Zero datacenter `sm_100` `tcgen05`/`TMEM` instructions; no `--use_fast_math` (IEEE-exact FP32 Gated DeltaProduct recurrence); no `PDL` (`griddepcontrol` regresses `-3.8 to -4.1 tok/s` on `sm_120a`, `G048`).
+- Key kernels: `wide_read_norm_pair` (384-thr register fusion), `lm_head_shortlist_exact` (mathematically lossless Cauchy-Schwarz NVFP4_g16 shortlist, `KL=3.25e-12` FP64), `moe_b1_unified`/`moe_compact_unified` (`gaussvq8z_256` + 16 KB pre-signed `bf16x2` SMEM LUT), `zl2_decode_rotated_lse` (`MQA_SPLIT_K=32`, 2.15 bpw 2.0M KV), `fast_topk` (`det=0.0`), `gdp_tree_step`/`gdp_commit_replay` (exact `0.0` rollback), `mtp_moe_1bit` (`1.125 bpw` RHT-128 `0.495 GiB` MTP-3), `prefill_40blocks_run` (2-stream `MoE || (Mixer + Shared)`).
+- Verification modes: `./build/test_kernels --synthetic` (zero model weights, `0.28 s`), `./build/negative_controls` (`42x` scale bug, `-inf` mask, bad GDP replay), `./build/test_kernels --refs zerolattice_m5.zlbin m07_kernel_refs.bin`, `./build/kernel_profile_driver`.
+- Upstream notice: Shapes target `mistralai/NemoChonk-Nano-95B-A7B-Preview` (Mistral 5 Ecosystem Open-Weight License, 2026 - Mistral). No weights included.
+
+## License Split
+- Kernels, headers & core helpers (`kernels/`, `include/`, `src/`): MIT No-Claude License (`MITNC-1.0`) — `Apache-2.0` commercial dual license available via `chafik.moucharaf@encodex.ai` (`COMMERCIAL_LICENSE.md`).
+- Test harness & negative controls (`tests/`): plain `Apache-2.0`.
+- Roofline driver, scripts & golden baselines (`bench/`): plain `Apache-2.0`.
+
+## URLs
+- Main repo: https://github.com/EncodexLabs/ZeroLattice
+- Kernel suite: https://github.com/EncodexLabs/zerolattice_test_kernels
+- Paper (PDF + HTML5 + arXiv bundle): https://github.com/EncodexLabs/ZeroLattice/tree/main/paper
+- Weights & benchmarks: https://huggingface.co/EncodexLabs
+- Project: https://encodex.ai/zerolattice
+
+## Citation
+Moucharaf, C., Gupta, A., & Adhikari, P. (2026). *ZeroLattice v2: Full-Stack Single-GPU Inference Systems for 95B Hybrid MoE Models at 2M Context on One RTX 5090*. Encodex Research. https://github.com/EncodexLabs/ZeroLattice
