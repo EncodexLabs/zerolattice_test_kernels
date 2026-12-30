@@ -29,3 +29,14 @@ keywords:
   - fp8
   - kv-cache
   - roofline
+doi: "10.5281/zenodo.25685996"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25685996"
+    description: "Zenodo archival DOI for ZeroLattice v1.0.0"
+  - type: url
+    value: "https://arxiv.org/abs/2612.23892"
+    description: "arXiv preprint arXiv:2612.23892"
+  - type: other
+    value: "arXiv:2612.23892"
+    description: "Official arXiv identifier"

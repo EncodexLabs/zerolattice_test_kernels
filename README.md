@@ -6,8 +6,9 @@
 [![Tests & Bench: Apache-2.0](https://img.shields.io/badge/Tests%20%26%20Bench-Apache--2.0-green)](tests/LICENSE)
 [![CUDA: sm_120a](https://img.shields.io/badge/CUDA-sm__120a-76B900)](docs/KERNEL_DESIGN.md)
 [![Release: v1.0.0](https://img.shields.io/badge/Release-v1.0.0-orange)](https://github.com/EncodexLabs/ZeroLattice/releases/tag/v1.0.0)
+[![arXiv:2612.23892](https://img.shields.io/badge/arXiv-2612.23892-b31b1b.svg)](https://arxiv.org/abs/2612.23892)
 
-**[Main Engine: `EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice)** · **[13-Page Paper PDF](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf)** · **[Weights on Hugging Face](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw)** · **[`llms.txt`](llms.txt)** · **[Kernel Design](docs/KERNEL_DESIGN.md)** · **[Golden Baseline JSON](bench/baselines/rtx5090_420w.json)**
+**[Main Engine: `EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice)** · **[arXiv:2612.23892](https://arxiv.org/abs/2612.23892)** · **[13-Page Paper PDF](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf)** · **[Weights on Hugging Face](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw)** · **[`llms.txt`](llms.txt)** · **[Kernel Design](docs/KERNEL_DESIGN.md)** · **[Golden Baseline JSON](bench/baselines/rtx5090_420w.json)**
 
 Standalone, zero-server-bloat verification, adversarial negative-control, and Nsight roofline suite for the consumer **Blackwell `sm_120a` CUDA/PTX kernels** powering **[`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice)** (`v1.0.0`) — running a 95B Hybrid MoE (`gaussvq8z_256` 2-bit / `NVFP4` / `FP8`, Gated DeltaProduct + rotated `ZL2` KV cache) on a single **NVIDIA GeForce RTX 5090** (`170` SMs, `96 MiB` L2, factory stock `420 W`, zero `-lmc`). Synced directly from canonical `zerolattice_cpp/kernels/` via `scripts/sync_test_kernels_repo.sh`.
 
@@ -87,7 +88,7 @@ Whether you are an engineer exploring consumer Blackwell MoE quantization (`sm_1
 | [`bench/baselines/rtx5090_420w.json`](bench/baselines/rtx5090_420w.json) | JSON | Machine-readable factory-stock `420 W` RTX 5090 golden baseline & verification results |
 | [`docs/KERNEL_DESIGN.md`](docs/KERNEL_DESIGN.md) | Markdown | Architectural invariants, per-file `sm_120a` design choices & negative results (`G045–G053`) |
 | [`CITATION.cff`](CITATION.cff) | CFF 1.2.0 | Structured software citation metadata (`version: 1.0.0`) |
-| [`ZeroLattice_Paper.pdf`](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) | PDF (`15` pages) | Full systems paper · LaTeX source bundle: [`arxiv_zerolattice.tar.gz`](https://github.com/EncodexLabs/ZeroLattice/tree/main/paper) |
+| [`arXiv:2612.23892`](https://arxiv.org/abs/2612.23892) / [`ZeroLattice_Paper.pdf`](https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf) | Paper (`13` pages) | Full systems paper · LaTeX source bundle: [`arxiv_zerolattice.tar.gz`](https://github.com/EncodexLabs/ZeroLattice/tree/main/paper) |
 | [Hugging Face Weights](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw) | Safetensors / `.zlbin` | `NemoChonk-Nano-95B-A7B-Preview` `2.18 bpw` ZeroLattice artifact |
 
 ## Prior Art & Licensing
@@ -101,13 +102,16 @@ Whether you are an engineer exploring consumer Blackwell MoE quantization (`sm_1
 If you use these Blackwell `sm_120a` kernels, negative controls, or RTX 5090 roofline harnesses in your work, please cite ZeroLattice (`v1.0.0`):
 
 ```bibtex
-@misc{moucharaf2026zerolattice,
-  title        = {ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090},
-  author       = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
-  year         = {2026},
-  version      = {1.0.0},
-  organization = {Encodex Research},
-  url          = {https://github.com/EncodexLabs/ZeroLattice},
-  note         = {Test kernel suite: https://github.com/EncodexLabs/zerolattice_test_kernels; Paper: ZeroLattice_Paper.pdf}
+@article{moucharaf2026zerolattice,
+  title         = {ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090},
+  author        = {Moucharaf, Chafik and Gupta, Ashish and Adhikari, Prayush},
+  journal       = {arXiv preprint arXiv:2612.23892},
+  eprint        = {2612.23892},
+  archivePrefix = {arXiv},
+  year          = {2026},
+  version       = {1.0.0},
+  doi           = {10.5281/zenodo.25685996},
+  url           = {https://arxiv.org/abs/2612.23892},
+  note          = {Test kernel suite: https://github.com/EncodexLabs/zerolattice_test_kernels}
 }
 ```

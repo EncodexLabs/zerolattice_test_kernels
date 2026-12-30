@@ -29,6 +29,7 @@
 - Main repo: https://github.com/EncodexLabs/ZeroLattice
 - Release (`v1.0.0`): https://github.com/EncodexLabs/ZeroLattice/releases/tag/v1.0.0
 - Kernel suite: https://github.com/EncodexLabs/zerolattice_test_kernels
+- Paper (arXiv): https://arxiv.org/abs/2612.23892
 - Paper PDF (`ZeroLattice_Paper.pdf`): https://github.com/EncodexLabs/ZeroLattice/blob/main/paper/ZeroLattice_Paper.pdf
 - Paper directory & LaTeX bundle (`arxiv_zerolattice.tar.gz`): https://github.com/EncodexLabs/ZeroLattice/tree/main/paper
 - Weights on Hugging Face: https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw
@@ -37,4 +38,4 @@
 - Baseline JSON: https://github.com/EncodexLabs/zerolattice_test_kernels/blob/main/bench/baselines/rtx5090_420w.json
 
 ## Citation
-Moucharaf, C., Gupta, A., & Adhikari, P. (2026). *ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090* (v1.0.0). Encodex Research. BibTeX key: `moucharaf2026zerolattice`. https://github.com/EncodexLabs/ZeroLattice
+Moucharaf, C., Gupta, A., & Adhikari, P. (2026). *ZeroLattice: Running a 95B Language Model at 2M Context on a Single 32 GB RTX 5090* (v1.0.0). arXiv:2612.23892. Encodex Research. BibTeX key: `moucharaf2026zerolattice`. https://arxiv.org/abs/2612.23892
