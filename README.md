@@ -110,7 +110,7 @@ If you use these Blackwell `sm_120a` kernels, negative controls, or RTX 5090 roo
   archivePrefix = {arXiv},
   year          = {2026},
   version       = {1.0.0},
-  doi           = {10.5281/zenodo.25685996},
+  doi           = {10.5281/zenodo.25685994},
   url           = {https://arxiv.org/abs/2612.23892},
   note          = {Test kernel suite: https://github.com/EncodexLabs/zerolattice_test_kernels}
 }
