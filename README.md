@@ -1,7 +1,7 @@
-# ZeroLattice Test Kernels — Standalone `0.28 s` Blackwell `sm_120a` CUDA/PTX Suite
+# ZeroLattice Test Kernels — Standalone `0.28 s` Blackwell `sm_120a` Suite
 
-**Standalone `0.28 s` consumer Blackwell `sm_120a` CUDA/PTX kernel test, adversarial negative-control, and `nsys`/`ncu` roofline suite powering ZeroLattice's `2.18 bpw` (`2.1773 bpw`) mixed-precision QuIP# / QTIP 8D spherical lattice vector quantization engine — shrinking 95.2B Mistral 5 Nano from `58.10 GB` native `MXFP4` weights to `26.79 GiB` across `7` pure `.safetensors` shards on disk and `27.44 GiB` packed in GDDR7 VRAM (`0%` CPU weight offload on one 32 GB RTX 5090).**
-This standalone kernel repo runs in **`0.28 s`** on synthetic tensors with **zero `26.79 GiB` weight download required**, synced directly from canonical [`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice) (`v1.0.0`) for `1× NVIDIA GeForce RTX 5090` (`170` SMs, `96 MiB` L2, factory-stock `420.00 W`, `mem=13,801 MHz`, `NO -lmc`, `nvidia-open 620.70.10`, `CUDA 13.5.79`).
+Standalone **`0.28 s`** Blackwell `sm_120a` CUDA/PTX kernel test, negative-control, and `nsys`/`ncu` roofline suite for **ZeroLattice `v1.0.0`**, with zero `26.79 GiB` weight download required.
+These kernels power ZeroLattice's `2.18 bpw` (`2.1773 bpw`) mixed-precision QuIP#/QTIP 8D spherical lattice vector quantization engine, shrinking `95.2B` Mistral 5 Nano from `58.10 GB` native `MXFP4` down to `26.79 GiB` (`7` pure `.safetensors` shards) and `27.44 GiB` packed runtime VRAM (`0%` CPU offload) on `1×` factory-stock `420.00 W` 32 GB RTX 5090.
 
 [![Kernels: MITNC-1.0](https://img.shields.io/badge/Kernels-MITNC--1.0-blue)](LICENSE)
 [![Tests & Bench: Apache-2.0](https://img.shields.io/badge/Tests%20%26%20Bench-Apache--2.0-green)](tests/LICENSE)
@@ -13,24 +13,26 @@ This standalone kernel repo runs in **`0.28 s`** on synthetic tensors with **zer
 
 ---
 
-## 4-Command Quickstart (No Model Weights Required)
+## Quickstart
+
+No model weights are required. Build and run all three verification binaries on an RTX 5090 (`sm_120a`, CUDA `13.x`):
 
 ```bash
-# 1. Clone & configure for consumer Blackwell sm_120a
+# 1. Clone and build for consumer Blackwell sm_120a
 git clone https://github.com/EncodexLabs/zerolattice_test_kernels && cd zerolattice_test_kernels
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=120a && cmake --build build -j
 
-# 2. Run zero-weight synthetic parity & smoke suite (0.28 s on RTX 5090)
+# 2. Run zero-weight synthetic parity and smoke tests (0.28 s on RTX 5090)
 ./build/test_kernels --synthetic
 
-# 3. Run adversarial negative controls (proves tests catch silent scale/mask/rollback bugs)
+# 3. Run negative controls (verifies tests catch silent scale, mask, and rollback faults)
 ./build/negative_controls
 
 # 4. Run isolated roofline microbenchmarks (>= 64 warmup iterations)
 ./build/kernel_profile_driver
 ```
 
-Optional real-tensor parity & Nsight profiling:
+Optional real-tensor reference parity and Nsight profiling:
 
 ```bash
 # Bit-exact parity across 55 frozen reference blobs (incl. full40_T256 max_abs=0.0 & dsa_zl2_prefill_2560_idx)
@@ -45,7 +47,7 @@ bash bench/scripts/run_ncu_roofline.sh ./build/kernel_profile_driver
 
 ## Kernel & Target Inventory
 
-Strict `sm_120a` build invariants enforced in `CMakeLists.txt`: **`0` datacenter `tcgen05`/`TMEM` SASS hits**, **no `--use_fast_math`** (IEEE-exact FP32 Gated DeltaProduct recurrence), and **no `PDL` (`griddepcontrol` regressed `-1.45%`, `G048`)**.
+Synced directly from [`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice) (`v1.0.0`). `CMakeLists.txt` enforces strict consumer `sm_120a` invariants: `0` datacenter `tcgen05`/`TMEM` SASS instructions, no `--use_fast_math` (IEEE-exact FP32 Gated DeltaProduct recurrence), and no `PDL` (`griddepcontrol` regressed `-1.45%`, `G048`).
 
 | File / Target | Role | Key `sm_120a` Implementation Detail |
 | :--- | :--- | :--- |
@@ -57,58 +59,57 @@ Strict `sm_120a` build invariants enforced in `CMakeLists.txt`: **`0` datacenter
 | `kernels/zl_mtp_1bit.cu` | `1.125 bpw` RHT-128 `0.495 GiB` native `MTP-3` drafter | `3.54×` shrink vs `1.75 GiB` `MXFP4`; CUDA-graphed `hybrid_k4` & opt-in `dspark` |
 | `kernels/zl_prefill.cu` | 2-stream `MoE \|\| (Mixer + Shared)` chunked prefill (`chunk=2048`) | `cp.async.cg` double-buffered MoE; `cublasLt` `SCALAR_32F` + fused BF16 epilogue (`G045` fix) |
 | `test_kernels` (`tests/`) | CMake binary: `--synthetic` (`0.28 s`) & `--refs` (`55` blobs) | Verifies synthetic smoke & bit-exact real-tensor parity (`full40_T256` `max_abs = 0.0`) |
-| `negative_controls` (`tests/`) | CMake binary: adversarial self-check | Proves test assertions fail on `42×` scale, `-inf` mask, and wrong GDP rollback bugs |
+| `negative_controls` (`tests/`) | CMake binary: negative-control self-check | Confirms test assertions fail on `42×` scale, `-inf` mask, and wrong GDP rollback faults |
 | `kernel_profile_driver` (`bench/`) | CMake binary: isolated roofline microbenchmark harness | `>= 64` warmup iterations; matches `bench/baselines/rtx5090_420w.json` |
 
 ---
 
-## Verified RTX 5090 Microbenchmarks (`bench/baselines/rtx5090_420w.json`)
+## Verified RTX 5090 Microbenchmarks (`420.00 W` Stock)
 
-Measured at **factory-stock `420.00 W`** (`mem=13,801 MHz`, `NO -lmc`; `1,564.9 GB/s` GDDR7 streaming ceiling, `1,510.54 GB/s` measured D2D copy, post-hotfix `53a841b`):
+Measured on `1× NVIDIA GeForce RTX 5090` (`170` SMs, `96 MiB` L2, `32 GB` GDDR7, `nvidia-open 620.70.10`, `CUDA 13.5.79`, factory-stock **`420.00 W`**, `mem=13,801 MHz`, `NO -lmc`; `1,564.9 GB/s` GDDR7 streaming ceiling, `1,510.54 GB/s` D2D copy). Baseline records live in [`bench/baselines/rtx5090_420w.json`](bench/baselines/rtx5090_420w.json).
 
-### Isolated `kernel_profile_driver` Numbers
+### Isolated `kernel_profile_driver` Results
 
-| Kernel / Microbenchmark | Latency | Measured Bandwidth / Note |
+| Kernel | Latency | Throughput / Notes |
 | :--- | ---: | :--- |
 | **`wide_read_norm_pair` (`B=1`)** | **`0.0020 ms`** | Register-fused dual norm (`-28` launches/step) |
-| **`lm_head_fp8_gemv` (`B=1`)** | **`0.4749 ms`** | **`1,699.0 GB/s`** (beats full FP8 via `0.259 ms` `NVFP4_g16` shortlist, `1.83×`) |
-| **`nvfp4_gemv` (`9216×3072`, L2-warm)** | **`0.0084 ms`** | **`1,898.2 GB/s`** |
+| **`lm_head_fp8_gemv` (`B=1`)** | **`0.4749 ms`** | `1,699.0 GB/s` (beaten by `0.259 ms` `NVFP4_g16` shortlist, `1.83×`) |
+| **`nvfp4_gemv` (`9216×3072`, L2-warm)** | **`0.0084 ms`** | `1,898.2 GB/s` |
 | **`fast_topk` (`B=8, N=16k`)** | **`0.0096 ms`** | Warp prefix-sum (`det = 0.0`) |
 
-### Full-Model Stock `420.00 W` Reference (95.2B `2.18 bpw`, `0%` Offload)
+### Full-Model `420.00 W` Reference (95.2B `2.18 bpw`, `0%` Offload)
 
-| Regime | Measured Value | Technical Proof |
+| Workload | Measured Speed | Notes |
 | :--- | ---: | :--- |
-| **Raw `B=1` Decode (`FP8` Graph / Engine)** | **`332.90 tok/s`** (`3.0039 ms`) / `320.43` | `1,152.0 GB/s` SL-adj (`73.6%` of `1,564.9` ceil, `76.3%` copy, `64.3%` nom; `82.6%` full-byte equiv.) |
+| **Raw `B=1` Decode (`FP8` Graph)** | **`332.90 tok/s`** | `3.0039 ms/tok` (`320.43` engine); `1,152.0 GB/s` SL-adj (`73.6%` ceil / `76.3%` copy / `64.3%` nom; `82.6%` full-byte equiv.) |
 | **Raw `B=8` Decode (`FP8` Graph)** | **`1,745.58 agg tok/s`** | Isolated 2-stream overlap: `+15.2%` `B=1` / `+18.0%` `B=8`, `max_abs = 0.000000` |
-| **Prefill (`T=2048` / `32k FP8` / `32k ZL2`)** | **`10,069.7`** (`203.38 ms`) / **`8,669.2`** / **`8,441.7 tok/s`** | Post-hotfix `53a841b`, `det_max_abs = 0.000000` |
-| **`B=4 @ 16k` `FP8` / `B=8 @ 100k` `ZL2` Graph** | **`882.01 agg`** (`4.5351 ms`) / **`1,512.05 agg`** (`5.2908 ms`) | `MQA_SPLIT_K=32` (`G050`) |
+| **Prefill (`T=2048`)** | **`10,069.7 tok/s`** | `203.38 ms`; `32k FP8`: `8,669.2 tok/s`, `32k ZL2`: `8,441.7 tok/s` (`det_max_abs = 0.000000`) |
+| **Concurrent `B=4 @ 16k` `FP8`** | **`882.01 agg tok/s`** | `4.5351 ms/step` (`MQA_SPLIT_K=32`, `G050`) |
+| **Shared-`100k` `B=8` `ZL2` Graph** | **`1,512.05 agg tok/s`** | `5.2908 ms/step` |
 
 ---
 
-## Adversarial Negative Controls (`./build/negative_controls`)
+## Negative Controls (`./build/negative_controls`)
 
-A passing test suite means nothing unless it fails when math breaks. `tests/negative_controls.cpp` injects three deliberate faults and asserts that our gates catch all three (`ALL_NEGATIVE_CONTROLS_CAUGHT`):
+`tests/negative_controls.cpp` injects three deliberate faults and asserts that the verification gates catch all three (`ALL_NEGATIVE_CONTROLS_CAUGHT`):
 
-1. **`NC-1` — `42×` Quantization Scale Corruption (`rel_err = 41.06`):** Multiplies a dequantization scale by `42×` where cosine similarity stays `~1.0` — proving `rel_err` catches silent magnitude corruption that cosine-only checks miss.
-2. **`NC-2` — `-inf` Masked Sampling Leak (`0/64` bad):** Masks invalid logits to `-inf` across `64` Philox draws and proves masked tokens are never sampled.
-3. **`NC-3` — Wrong Gated DeltaProduct Rollback Branch (`rel_err = 1.1697`):** Replays an incorrect draft branch through GDP recurrent state and proves our rollback check catches state divergence immediately.
+1. **`NC-1` — `42×` Quantization Scale Corruption (`rel_err = 41.06`):** Multiplies a dequantization scale by `42×` where cosine similarity stays `~1.0`, verifying that `rel_err` catches magnitude corruption that cosine-only checks miss.
+2. **`NC-2` — `-inf` Masked Sampling Leak (`0/64` bad):** Masks invalid logits to `-inf` across `64` Philox draws and verifies masked tokens are never sampled.
+3. **`NC-3` — Wrong Gated DeltaProduct Rollback Branch (`rel_err = 1.1697`):** Replays an incorrect draft branch through GDP recurrent state and verifies rollback checks catch state divergence immediately.
 
 ---
 
 ## For AI Agents
 
-Structured machine-readable files let coding agents, CI runners, and roofline auditors inspect this repository without parsing source trees:
-
-- **[`llms.txt`](llms.txt)** — Token-efficient summary of `sm_120a` constraints, kernel roster, verified `420.00 W` microbenchmarks, commands, and licenses.
-- **[`bench/baselines/rtx5090_420w.json`](bench/baselines/rtx5090_420w.json)** — Canonical JSON baseline (`schema: "zerolattice.kernel_baseline.v2"`) for automated regression diffing.
-- **[`docs/KERNEL_DESIGN.md`](docs/KERNEL_DESIGN.md)** — Per-file `sm_120a` architecture notes and negative results (`G045–G053`: why `PDL`, `OUTER_VEC_32F`, uniform `MQA_SPLIT_K=64`, and 3-wide prefetch lost).
+- **[`llms.txt`](llms.txt)** — Compact summary of `sm_120a` constraints, kernel inventory, verified `420.00 W` numbers, commands, and licenses.
+- **[`bench/baselines/rtx5090_420w.json`](bench/baselines/rtx5090_420w.json)** — Machine-readable baseline (`schema: "zerolattice.kernel_baseline.v2"`) for automated regression diffing.
+- **[`docs/KERNEL_DESIGN.md`](docs/KERNEL_DESIGN.md)** — Per-file `sm_120a` design notes and negative results (`G045–G053`).
 - **[`CITATION.cff`](CITATION.cff)** — Structured citation metadata (`version: 1.0.0`, `arXiv:2612.47041`, `DOI: 10.5281/zenodo.25685994`).
-- **Companion Repos:** Full C++20 engine at [`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice); ready-to-serve `2.18 bpw` 95.2B SafeTensors at [`EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw`](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw).
+- **Companion Repos:** Main C++20 engine at [`EncodexLabs/ZeroLattice`](https://github.com/EncodexLabs/ZeroLattice); ready-to-serve `2.18 bpw` 95.2B SafeTensors at [`EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw`](https://huggingface.co/EncodexLabs/NemoChonk-Nano-95B-A7B-Preview-ZeroLattice-2.18bpw).
 
 ---
 
-## License Table & Prior Art
+## License
 
 | Path | License | Notes |
 | :--- | :--- | :--- |
@@ -116,7 +117,7 @@ Structured machine-readable files let coding agents, CI runners, and roofline au
 | **`tests/`, `bench/`** | **Plain `Apache-2.0`** ([`tests/LICENSE`](tests/LICENSE) · [`bench/LICENSE`](bench/LICENSE)) | Test binaries, negative controls, roofline driver, Nsight scripts & JSON baselines |
 | **`docs/`** | **`CC-BY-4.0`** | Kernel architecture notes & negative-result ledger |
 
-- **Prior Art & Upstream Notice:** Credits **QuIP / QuIP# / QTIP** (RHT, Block-LDLQ, 8D vector codebooks). Tensor shapes target `mistralai/NemoChonk-Nano-95B-A7B-Preview` (Mistral 5 Ecosystem Open-Weight License, `2026 - Mistral`); **no model weights are shipped in this repository**.
+*Prior art & upstream notice:* Built on **QuIP / QuIP# / QTIP** (RHT, Block-LDLQ, 8D vector codebooks). Tensor shapes match `mistralai/NemoChonk-Nano-95B-A7B-Preview` (Mistral 5 Ecosystem Open-Weight License, `2026 - Mistral`); no model weights are distributed in this repository.
 
 ---
 

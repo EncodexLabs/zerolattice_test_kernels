@@ -1,22 +1,22 @@
 # ZeroLattice Test Kernels (`EncodexLabs/zerolattice_test_kernels`) — llms.txt
 
-> Standalone `0.28 s` consumer Blackwell `sm_120a` CUDA/PTX kernel test, adversarial negative-control, and `nsys`/`ncu` roofline suite powering ZeroLattice's `2.18 bpw` (`2.1773 bpw`) mixed-precision QuIP# / QTIP 8D spherical lattice vector quantization C++20 engine (`v1.0.0`) — shrinking 95.2B Mistral 5 Nano from `58.10 GB` native `MXFP4` weights to `26.79 GiB` across `7` pure `.safetensors` shards on disk and `27.44 GiB` packed in GDDR7 VRAM with `0%` CPU weight offload on one 32 GB RTX 5090. Runnable in `0.28 s` on synthetic tensors with zero `26.79 GiB` weight download required.
+> Standalone `0.28 s` Blackwell `sm_120a` CUDA/PTX kernel test, negative-control, and `nsys`/`ncu` roofline suite for ZeroLattice `v1.0.0`, with zero `26.79 GiB` weight download required. These kernels power ZeroLattice's `2.18 bpw` (`2.1773 bpw`) mixed-precision QuIP#/QTIP 8D lattice vector quantization C++20 engine, shrinking `95.2B` Mistral 5 Nano from `58.10 GB` native `MXFP4` down to `26.79 GiB` (`7` pure `.safetensors` shards) and `27.44 GiB` packed runtime VRAM (`0%` CPU offload) on `1x` stock `420.00 W` 32 GB RTX 5090.
 
-## Quickstart (4 Commands, Zero Weights)
+## Quickstart (4 Commands, No Weights Required)
 ```bash
 git clone https://github.com/EncodexLabs/zerolattice_test_kernels && cd zerolattice_test_kernels
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTURES=120a && cmake --build build -j
 ./build/test_kernels --synthetic          # 0.28 s synthetic parity & smoke check (SYNTHETIC_KERNEL_TESTS_PASSED)
-./build/negative_controls                 # proves gates catch 42x scale, -inf mask & wrong GDP replay
+./build/negative_controls                 # verifies gates catch 42x scale, -inf mask & wrong GDP replay
 ./build/kernel_profile_driver             # isolated roofline latencies & GDDR7 GB/s (>= 64 warmup iters)
 ```
-- Real-tensor parity (55 frozen blobs, incl. `full40_T256` `max_abs=0.000000` & `dsa_zl2_prefill_2560_idx`): `./build/test_kernels --refs /path/to/zerolattice_m5.zlbin /path/to/m07_kernel_refs.bin`
-- Nsight scripts: `bash bench/scripts/run_nsys_graph.sh ./build/kernel_profile_driver /tmp/zl_kernels_nsys` · `bash bench/scripts/run_ncu_roofline.sh ./build/kernel_profile_driver`
+- Real-tensor parity (`55` frozen blobs, incl. `full40_T256` `max_abs=0.000000` & `dsa_zl2_prefill_2560_idx`): `./build/test_kernels --refs /path/to/zerolattice_m5.zlbin /path/to/m07_kernel_refs.bin`
+- Nsight profiling: `bash bench/scripts/run_nsys_graph.sh ./build/kernel_profile_driver /tmp/zl_kernels_nsys` · `bash bench/scripts/run_ncu_roofline.sh ./build/kernel_profile_driver`
 
-## Silicon Constraints & Hardware Rig
+## Hardware & Build Constraints
 - Hardware: `1x NVIDIA GeForce RTX 5090` (`sm_120a`, `170` SMs, `96 MiB` L2, `32 GB` GDDR7), factory-stock `420.00 W` (`mem=13,801 MHz`, `NO -lmc`), `nvidia-open 620.70.10`, `CUDA 13.5.79`.
 - Bandwidth reference: `1,564.9 GB/s` GDDR7 streaming ceiling (`1,510.54 GB/s` measured factory-stock D2D copy; `1,792.0 GB/s` nominal).
-- Hard `sm_120a` rules: `0` datacenter `tcgen05`/`TMEM` SASS hits; no `--use_fast_math` (IEEE-exact FP32 Gated DeltaProduct recurrence); no `PDL` (`griddepcontrol` regressed `-1.45%`, `G048`); `cublasLt` `SCALAR_32F` + fused BF16 epilogue (`G045` workaround for CUDA 13.5 `OUTER_VEC_32F` `heur=15`).
+- Hard `sm_120a` build rules: `0` datacenter `tcgen05`/`TMEM` SASS hits; no `--use_fast_math` (IEEE-exact FP32 Gated DeltaProduct recurrence); no `PDL` (`griddepcontrol` regressed `-1.45%`, `G048`); `cublasLt` `SCALAR_32F` + fused BF16 epilogue (`G045` fix for CUDA 13.5 `OUTER_VEC_32F` `heur=15`).
 
 ## Kernel Inventory (`kernels/`, `include/`, `src/`)
 - `kernels/zl_decode_dense.cu`: `384`-thr register-fused `wide_read_norm_pair`, `FP8`/`NVFP4` GEMVs (`WARPS=8`, `G052`), GDP/DSA QKV, Philox `min_p` sampler.
@@ -33,21 +33,21 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CUDA_ARCHITECTUR
   - `lm_head_fp8_gemv` (`B=1`): `0.4749 ms` (`1,699.0 GB/s`)
   - `nvfp4_gemv` (`9216x3072`, L2-warm): `0.0084 ms` (`1,898.2 GB/s`)
   - `fast_topk` (`B=8, N=16k`): `0.0096 ms`
-- Full-model stock `420.00 W` (post-hotfix `53a841b`, `2.18 bpw` 95.2B, `0%` offload):
+- Full-model stock `420.00 W` (`2.18 bpw` 95.2B, `0%` offload):
   - Raw `B=1` FP8 decode: `332.90 tok/s` graph (`3.0039 ms`) / `320.43 tok/s` engine (`1,152.0 GB/s` SL-adj = `73.6%` ceil / `76.3%` copy / `64.3%` nom; `82.6%` full-byte equiv.)
   - Raw `B=8` FP8 graph: `1,745.58 agg tok/s`
   - `B=4 @ 16k` FP8 / `B=8 @ 100k` ZL2 graph: `882.01 agg` (`4.5351 ms`) / `1,512.05 agg` (`5.2908 ms`)
   - Prefill (`T=2048` / `32k FP8` / `32k ZL2`): `10,069.7 tok/s` (`203.38 ms`) / `8,669.2` / `8,441.7 tok/s` (`det_max_abs = 0.0`)
-- Adversarial negative controls (`./build/negative_controls` -> `ALL_NEGATIVE_CONTROLS_CAUGHT`):
+- Negative controls (`./build/negative_controls` -> `ALL_NEGATIVE_CONTROLS_CAUGHT`):
   - `NC-1`: `42x` scale corruption (`rel_err = 41.06`, where cosine stays `~1.0`)
   - `NC-2`: `-inf` masked sampling (`0/64` bad draws)
   - `NC-3`: wrong GDP replay branch (`rel_err = 1.1697`)
 
-## License Split & Prior Art
+## License & Prior Art
 - Kernels, headers & core helpers (`kernels/`, `include/`, `src/`): `MITNC-1.0` + `Apache-2.0` commercial dual license via `chafik.moucharaf@encodex.ai` (`COMMERCIAL_LICENSE.md`).
-- Verification & benchmarking (`tests/`, `bench/`): plain `Apache-2.0`.
+- Tests & benchmarks (`tests/`, `bench/`): plain `Apache-2.0`.
 - Docs (`docs/`): `CC-BY-4.0`.
-- Prior art: Credits QuIP / QuIP# / QTIP (RHT, Block-LDLQ, 8D vector codebooks). Target shapes match `mistralai/NemoChonk-Nano-95B-A7B-Preview` (`2026 - Mistral`); no weights distributed here.
+- Prior art: Built on QuIP / QuIP# / QTIP (RHT, Block-LDLQ, 8D vector codebooks). Tensor shapes match `mistralai/NemoChonk-Nano-95B-A7B-Preview` (`2026 - Mistral`); no weights are distributed here.
 
 ## Canonical URLs
 - Kernel suite: https://github.com/EncodexLabs/zerolattice_test_kernels
